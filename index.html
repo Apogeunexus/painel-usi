@@ -1,0 +1,462 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel USI - Auton</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #10151d;
+    --card-hi: #141b25;
+    --line: #1e2734;
+    --line-hi: #2a3547;
+    --text: #e6edf5;
+    --text-2: #9aa7b8;
+    --text-3: #5f6b7c;
+    --mint: #6ee7a5;
+    --mint-bg: #0e2a1e;
+    --red: #f87171;
+    --red-bg: #2a0f11;
+    --amber: #fbbf24;
+    --amber-bg: #2a1f0a;
+    --blue: #60a5fa;
+    --radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body { padding: 24px 20px 60px; max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: 0.02em; color: var(--text-2); }
+  header h1 b { color: var(--text); font-weight: 500; }
+  header .meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-3); }
+  header button { background: var(--card); border: 1px solid var(--line); color: var(--text-2); padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  header button:hover { background: var(--card-hi); color: var(--text); border-color: var(--line-hi); }
+
+  .hero { background: linear-gradient(180deg, var(--card) 0%, #0d1219 100%); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 16px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .hero-tag { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+  .hero-meta { font-size: 12px; color: var(--text-3); }
+  .hero-value { font-size: 72px; font-weight: 500; line-height: 1; margin: 4px 0 10px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .hero-value.danger { color: var(--red); }
+  .hero-value.warn { color: var(--amber); }
+  .hero-value.ok { color: var(--mint); }
+  .hero-sub { font-size: 14px; color: var(--text); margin: 0 0 4px; }
+  .hero-hint { font-size: 12px; color: var(--text-2); margin: 0; }
+
+  .alert { border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px; }
+  .alert.danger { background: var(--red-bg); border: 1px solid #4a1a1e; }
+  .alert.warn { background: var(--amber-bg); border: 1px solid #4a3a12; }
+  .alert-tag { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; margin-bottom: 6px; opacity: 0.9; display: flex; align-items: center; gap: 6px; }
+  .alert.danger .alert-tag { color: var(--red); }
+  .alert.warn .alert-tag { color: var(--amber); }
+  .alert-title { font-size: 22px; font-weight: 500; margin: 0 0 8px; line-height: 1.25; }
+  .alert.danger .alert-title { color: var(--red); }
+  .alert.warn .alert-title { color: var(--amber); }
+  .alert-body { font-size: 13px; margin: 0 0 4px; opacity: 0.9; }
+  .alert-action { font-size: 12px; opacity: 0.7; margin: 0; }
+
+  .row-tag { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); margin: 18px 0 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 720px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; position: relative; }
+  .kpi-label { font-size: 12px; color: var(--text-2); margin: 0 0 6px; }
+  .kpi-value { font-size: 24px; font-weight: 500; margin: 0; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kpi-value.danger { color: var(--red); }
+  .kpi-value.warn { color: var(--amber); }
+  .kpi-value.ok { color: var(--mint); }
+  .kpi-delta { font-size: 11px; color: var(--text-3); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .kpi-delta.up { color: var(--mint); }
+  .kpi-delta.down { color: var(--red); }
+
+  .funnel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin-top: 8px; }
+  .funnel-title { font-size: 12px; color: var(--text-2); margin: 0 0 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .funnel-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .funnel-row:last-child { border-bottom: none; }
+  .funnel-name { flex: 0 0 170px; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+  .funnel-bar-wrap { flex: 1; height: 26px; background: #0a0e13; border-radius: 4px; position: relative; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-weight: 500; font-size: 13px; transition: width 0.4s ease; min-width: 32px; font-variant-numeric: tabular-nums; }
+  .funnel-bar.danger { background: #3d1418; color: var(--red); }
+  .funnel-bar.warn { background: #3a2a0a; color: var(--amber); }
+  .funnel-bar.ok { background: #0e2a1e; color: var(--mint); }
+  .funnel-bar.mute { background: transparent; color: var(--text-3); border: 1px dashed var(--line); }
+  .funnel-pct { flex: 0 0 60px; text-align: right; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .funnel-delta { flex: 0 0 60px; text-align: right; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .funnel-delta.up { color: var(--mint); }
+  .funnel-delta.down { color: var(--red); }
+  .funnel-count { cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+  .funnel-count:hover { background: var(--line); color: var(--text); }
+  .funnel-count.editing { background: var(--line-hi); color: var(--text); outline: 1px solid var(--mint); }
+
+  .config-btn-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .config-btn { background: var(--card); border: 1px solid var(--line); color: var(--text-2); padding: 10px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 6px; }
+  .config-btn:hover { background: var(--card-hi); border-color: var(--line-hi); color: var(--text); }
+  .config-btn.primary { background: var(--mint-bg); border-color: #1a4a34; color: var(--mint); }
+  .config-btn.primary:hover { background: #143a28; }
+
+  .drawer { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin-top: 12px; display: none; }
+  .drawer.open { display: block; }
+  .drawer h3 { font-size: 14px; font-weight: 500; margin: 0 0 12px; color: var(--text); }
+  .drawer p { font-size: 12px; color: var(--text-2); margin: 0 0 12px; line-height: 1.5; }
+  .drawer .row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .drawer .row label { flex: 0 0 200px; font-size: 12px; color: var(--text-2); }
+  .drawer .row input { flex: 1; background: #0a0e13; border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; font-variant-numeric: tabular-nums; }
+  .drawer .row input:focus { outline: none; border-color: var(--mint); }
+  .drawer .row .hint { font-size: 11px; color: var(--text-3); flex: 0 0 auto; }
+  .drawer-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .drawer-actions button { background: var(--mint-bg); border: 1px solid #1a4a34; color: var(--mint); padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .drawer-actions button.ghost { background: transparent; border-color: var(--line); color: var(--text-2); }
+  .drawer-actions button:hover { filter: brightness(1.1); }
+
+  .snapshot-badge { font-size: 11px; color: var(--mint); background: var(--mint-bg); border: 1px solid #1a4a34; padding: 4px 10px; border-radius: 100px; display: inline-flex; align-items: center; gap: 6px; }
+  .snapshot-dot { width: 6px; height: 6px; background: var(--mint); border-radius: 50%; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+</style>
+
+<header>
+  <h1>Auton / <b>Painel USI</b></h1>
+  <div class="meta">
+    <span id="clock">--:--</span>
+    <span id="snapshotBadge"></span>
+    <button onclick="toggleDrawer('config')">Configurar</button>
+    <button onclick="toggleDrawer('disparo')">Marcar disparo</button>
+    <button onclick="toggleDrawer('data')">Alimentar dados</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-top">
+    <span class="hero-tag">North star &middot; LTGP : CAC</span>
+    <span class="hero-meta">Meta 3:1 para escalar ads</span>
+  </div>
+  <div class="hero-value" id="northStar">-- : 1</div>
+  <p class="hero-sub" id="northStarSub">Configure CAC e ticket medio para calcular.</p>
+  <p class="hero-hint" id="northStarHint">Sem esse numero, todo o resto e opiniao.</p>
+</div>
+
+<div id="alertBox"></div>
+
+<div class="row-tag">Dinheiro</div>
+<div class="grid-4">
+  <div class="kpi"><p class="kpi-label">Receita mes</p><p class="kpi-value" id="kpi-revenue">R$ 0</p><p class="kpi-delta" id="d-revenue">--</p></div>
+  <div class="kpi"><p class="kpi-label">CAC</p><p class="kpi-value" id="kpi-cac">R$ --</p><p class="kpi-delta">configuravel</p></div>
+  <div class="kpi"><p class="kpi-label">LTGP</p><p class="kpi-value" id="kpi-ltgp">R$ --</p><p class="kpi-delta">ticket x margem</p></div>
+  <div class="kpi"><p class="kpi-label">Payback</p><p class="kpi-value" id="kpi-payback">-- d</p><p class="kpi-delta">30d = zero-CAC</p></div>
+</div>
+
+<div class="row-tag">Operacional</div>
+<div class="grid-4">
+  <div class="kpi"><p class="kpi-label">Contact rate</p><p class="kpi-value" id="kpi-contact">--</p><p class="kpi-delta" id="d-contact">--</p></div>
+  <div class="kpi"><p class="kpi-label">Qualificacao</p><p class="kpi-value" id="kpi-qualif">--</p><p class="kpi-delta">Form &rarr; Qualif</p></div>
+  <div class="kpi"><p class="kpi-label">Show rate</p><p class="kpi-value" id="kpi-show">--</p><p class="kpi-delta">1 - noshow/agenda</p></div>
+  <div class="kpi"><p class="kpi-label">Close rate</p><p class="kpi-value" id="kpi-close">--</p><p class="kpi-delta">Negoc &rarr; Ganho</p></div>
+</div>
+
+<div class="row-tag">Funil hoje</div>
+<div class="funnel">
+  <p class="funnel-title" id="funnelTitle">Distribuicao atual &middot; clique nos numeros pra editar</p>
+  <div id="funnelRows"></div>
+</div>
+
+<div class="drawer" id="drawer-config">
+  <h3>Configurar unit economics</h3>
+  <p>Sao os numeros que nao vem do funil. Preenche uma vez, o painel calcula LTGP:CAC e payback sozinho.</p>
+  <div class="row"><label>Ticket medio (R$)</label><input type="number" id="cfg-ticket" placeholder="Ex: 2997"><span class="hint">Preco da conversao</span></div>
+  <div class="row"><label>Margem bruta (%)</label><input type="number" id="cfg-margem" placeholder="Ex: 60"><span class="hint">Padrao infoproduto 60-80</span></div>
+  <div class="row"><label>CAC (R$)</label><input type="number" id="cfg-cac" placeholder="Ex: 350"><span class="hint">Ads / n de clientes</span></div>
+  <div class="row"><label>Receita mes (R$)</label><input type="number" id="cfg-revenue" placeholder="Ex: 12000"><span class="hint">Total fechado hoje</span></div>
+  <div class="drawer-actions">
+    <button onclick="saveConfig()">Salvar</button>
+    <button class="ghost" onclick="toggleDrawer('config')">Fechar</button>
+  </div>
+</div>
+
+<div class="drawer" id="drawer-disparo">
+  <h3>Marcar momento do disparo</h3>
+  <p>Ao marcar, o painel salva a foto do funil agora e passa a mostrar deltas em cada etapa. Bom pra ver "quanta gente mexeu depois do disparo".</p>
+  <div class="drawer-actions">
+    <button onclick="markSnapshot()">Marcar disparo agora</button>
+    <button class="ghost" onclick="clearSnapshot()">Limpar snapshot</button>
+    <button class="ghost" onclick="toggleDrawer('disparo')">Fechar</button>
+  </div>
+</div>
+
+<div class="drawer" id="drawer-data">
+  <h3>Alimentar contagem das etapas</h3>
+  <p>Enquanto o scope <code>opportunities</code> do GHL nao ta reautorizado, edita direto os numeros clicando na barra do funil. Ou cola aqui em formato <code>etapa:count</code> uma por linha.</p>
+  <textarea id="pasteBox" style="width:100%; height:140px; background:#0a0e13; border:1px solid var(--line); color:var(--text); padding:10px; border-radius:6px; font-family:ui-monospace,monospace; font-size:12px;" placeholder="lead_novo:79
+contato_realizado:12
+formulario:2
+qualificado:0
+call_agendada:0
+no_show:0
+negociacao:0
+ganho:0
+perdido:0"></textarea>
+  <div class="drawer-actions">
+    <button onclick="applyPaste()">Aplicar</button>
+    <button class="ghost" onclick="toggleDrawer('data')">Fechar</button>
+  </div>
+</div>
+
+<script>
+  const STAGES = [
+    { id: 'lead_novo',          label: 'Lead novo',           kind: 'entry' },
+    { id: 'contato_realizado',  label: 'Contato realizado',   kind: 'mid' },
+    { id: 'formulario',         label: 'Formulario',          kind: 'mid' },
+    { id: 'qualificado',        label: 'Qualificado',         kind: 'mid' },
+    { id: 'call_agendada',      label: 'Call agendada',       kind: 'mid' },
+    { id: 'no_show',            label: 'No-show',             kind: 'loss' },
+    { id: 'negociacao',         label: 'Negociacao',          kind: 'mid' },
+    { id: 'ganho',              label: 'Ganho',               kind: 'won' },
+    { id: 'perdido',            label: 'Perdido',             kind: 'lost' }
+  ];
+
+  const DEFAULT_STATE = {
+    counts: { lead_novo: 79, contato_realizado: 12, formulario: 2, qualificado: 0, call_agendada: 0, no_show: 0, negociacao: 0, ganho: 0, perdido: 0 },
+    config: { ticket: null, margem: 60, cac: null, revenue: 0 },
+    snapshot: null
+  };
+
+  const KEY = 'painel-usi-v1';
+  let state = load();
+
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? { ...DEFAULT_STATE, ...s, counts: { ...DEFAULT_STATE.counts, ...s.counts }, config: { ...DEFAULT_STATE.config, ...s.config } } : { ...DEFAULT_STATE }; }
+    catch { return { ...DEFAULT_STATE }; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  function fmtBRL(n) { if (n == null || isNaN(n)) return 'R$ --'; return 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
+  function fmtPct(n) { if (n == null || isNaN(n)) return '--'; return (n * 100).toFixed(0) + '%'; }
+  function fmtDelta(n) { if (n === 0 || n == null) return '0'; return (n > 0 ? '+' : '') + n; }
+  function safeDiv(a, b) { return b > 0 ? a / b : null; }
+
+  function computeKPIs(counts) {
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const contact_rate = safeDiv((total - counts.lead_novo), total);
+    const qualif_rate  = safeDiv(counts.qualificado + counts.call_agendada + counts.negociacao + counts.ganho + counts.no_show, counts.formulario + counts.qualificado + counts.call_agendada + counts.negociacao + counts.ganho + counts.no_show);
+    const show_rate    = safeDiv(counts.negociacao + counts.ganho, counts.call_agendada + counts.no_show + counts.negociacao + counts.ganho);
+    const close_rate   = safeDiv(counts.ganho, counts.negociacao + counts.ganho + counts.perdido);
+    const bottleneck   = findBottleneck(counts, total);
+    return { total, contact_rate, qualif_rate, show_rate, close_rate, bottleneck };
+  }
+
+  function findBottleneck(counts, total) {
+    if (!total) return null;
+    let worst = null;
+    for (const s of STAGES) {
+      if (s.kind === 'lost' || s.kind === 'won') continue;
+      const pct = counts[s.id] / total;
+      if (pct >= 0.4 && (!worst || pct > worst.pct)) worst = { id: s.id, label: s.label, count: counts[s.id], pct };
+    }
+    return worst;
+  }
+
+  function render() {
+    const kpi = computeKPIs(state.counts);
+    const c = state.config;
+    const ltgp = (c.ticket && c.margem) ? c.ticket * (c.margem / 100) : null;
+    const ratio = (ltgp && c.cac) ? ltgp / c.cac : null;
+    const payback = (c.cac && c.ticket) ? Math.ceil(c.cac / (c.ticket / 30)) : null;
+
+    // North star
+    const ns = document.getElementById('northStar');
+    if (ratio != null) {
+      ns.textContent = ratio.toFixed(1) + ' : 1';
+      ns.className = 'hero-value ' + (ratio >= 3 ? 'ok' : ratio >= 1 ? 'warn' : 'danger');
+      const gap = ratio - 3;
+      document.getElementById('northStarSub').textContent = ratio >= 3
+        ? 'Acima de 3:1. Escale ads. Cada real em midia volta ' + ratio.toFixed(1) + 'x.'
+        : ratio >= 1
+        ? 'Entre 1 e 3. Ainda nao escale. Aumenta ticket ou baixa CAC ate passar de 3.'
+        : 'Abaixo de 1:1. Voce esta perdendo dinheiro em cada cliente. Para tudo.';
+      document.getElementById('northStarHint').textContent = 'LTGP R$ ' + ltgp.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '  /  CAC R$ ' + c.cac.toLocaleString('pt-BR');
+    } else {
+      ns.textContent = '-- : 1';
+      ns.className = 'hero-value';
+      document.getElementById('northStarSub').textContent = 'Configure ticket, margem e CAC para calcular.';
+      document.getElementById('northStarHint').textContent = 'Sem esse numero, todo o resto e opiniao.';
+    }
+
+    // Alert
+    renderAlert(kpi, c);
+
+    // Dinheiro
+    document.getElementById('kpi-revenue').textContent = fmtBRL(c.revenue);
+    document.getElementById('kpi-cac').textContent = fmtBRL(c.cac);
+    document.getElementById('kpi-ltgp').textContent = fmtBRL(ltgp);
+    document.getElementById('kpi-payback').textContent = payback ? payback + ' d' : '-- d';
+    if (payback && payback <= 30) document.getElementById('kpi-payback').className = 'kpi-value ok';
+    else if (payback && payback <= 90) document.getElementById('kpi-payback').className = 'kpi-value warn';
+    else if (payback) document.getElementById('kpi-payback').className = 'kpi-value danger';
+    else document.getElementById('kpi-payback').className = 'kpi-value';
+
+    // Operacional
+    setKpi('kpi-contact', kpi.contact_rate, [0.4, 0.2]);
+    setKpi('kpi-qualif',  kpi.qualif_rate,  [0.5, 0.25]);
+    setKpi('kpi-show',    kpi.show_rate,    [0.7, 0.5]);
+    setKpi('kpi-close',   kpi.close_rate,   [0.3, 0.15]);
+
+    // Funnel
+    renderFunnel(kpi.total);
+
+    // Deltas
+    renderDeltas();
+
+    // Snapshot badge
+    const badge = document.getElementById('snapshotBadge');
+    if (state.snapshot) {
+      const dt = new Date(state.snapshot.ts);
+      const diff = Math.floor((Date.now() - state.snapshot.ts) / 60000);
+      const label = diff < 60 ? diff + ' min' : Math.floor(diff / 60) + 'h ' + (diff % 60) + 'm';
+      badge.innerHTML = '<span class="snapshot-badge"><span class="snapshot-dot"></span>disparo ha ' + label + '</span>';
+    } else {
+      badge.innerHTML = '';
+    }
+  }
+
+  function setKpi(id, val, thresholds) {
+    const el = document.getElementById(id);
+    el.textContent = fmtPct(val);
+    if (val == null) { el.className = 'kpi-value'; return; }
+    if (val >= thresholds[0]) el.className = 'kpi-value ok';
+    else if (val >= thresholds[1]) el.className = 'kpi-value warn';
+    else el.className = 'kpi-value danger';
+  }
+
+  function renderAlert(kpi, c) {
+    const box = document.getElementById('alertBox');
+    const b = kpi.bottleneck;
+    if (!b) { box.innerHTML = ''; return; }
+    const ticket = c.ticket || 2997;
+    const closeRate = kpi.close_rate ?? 0.2;
+    const evap = Math.round(b.count * ticket * closeRate);
+    const level = b.pct >= 0.6 ? 'danger' : 'warn';
+    const stageAction = b.id === 'lead_novo' ? 'SLA de 5 minutos no 1o contato. Cada hora acima disso derruba conversao em 10 por cento.'
+      : b.id === 'contato_realizado' ? 'Envie o formulario junto do 1o contato. Se separar em 2 mensagens, perde 40 por cento.'
+      : b.id === 'qualificado' ? 'Agende a call na mesma mensagem que qualifica. Nao mande "vou te chamar depois".'
+      : b.id === 'call_agendada' ? 'Confirma 24h e 1h antes. Sem confirmacao, no-show sobe pra 40 por cento.'
+      : 'Trave o proximo passo no mesmo dia. Cada dia parado = ' + Math.round(0.1 * b.count) + ' leads mortos.';
+    box.innerHTML = '<div class="alert ' + level + '"><div class="alert-tag">Gargalo detectado</div><p class="alert-title">' + b.count + ' leads presos em ' + b.label + '</p><p class="alert-body">' + (b.pct * 100).toFixed(0) + ' por cento do pipeline. Ticket R$ ' + ticket.toLocaleString('pt-BR') + ' x close ' + (closeRate * 100).toFixed(0) + ' por cento = <b>R$ ' + evap.toLocaleString('pt-BR') + ' evaporando</b> se ficar parado 7 dias.</p><p class="alert-action">' + stageAction + '</p></div>';
+  }
+
+  function renderFunnel(total) {
+    const container = document.getElementById('funnelRows');
+    const max = Math.max(...Object.values(state.counts), 1);
+    container.innerHTML = '';
+    for (const s of STAGES) {
+      const count = state.counts[s.id] || 0;
+      const pct = total ? count / total : 0;
+      const barW = max ? (count / max) * 100 : 0;
+      const cls = count === 0 ? 'mute' : (s.kind === 'won' ? 'ok' : s.kind === 'lost' || s.kind === 'loss' ? 'danger' : pct >= 0.4 ? 'danger' : pct >= 0.15 ? 'warn' : 'ok');
+      const snap = state.snapshot ? state.snapshot.counts[s.id] : null;
+      const delta = snap != null ? count - snap : null;
+      const deltaCls = delta > 0 ? 'up' : delta < 0 ? 'down' : '';
+      const deltaTxt = delta == null ? '' : (delta > 0 ? '+' + delta : '' + delta);
+      const row = document.createElement('div');
+      row.className = 'funnel-row';
+      row.innerHTML = '<div class="funnel-name">' + s.label + '</div>' +
+        '<div class="funnel-bar-wrap"><div class="funnel-bar ' + cls + '" style="width:' + Math.max(barW, count ? 6 : 4) + '%"><span class="funnel-count" data-id="' + s.id + '">' + count + '</span></div></div>' +
+        '<div class="funnel-pct">' + (pct * 100).toFixed(0) + '%</div>' +
+        '<div class="funnel-delta ' + deltaCls + '">' + deltaTxt + '</div>';
+      container.appendChild(row);
+    }
+    container.querySelectorAll('.funnel-count').forEach(el => el.addEventListener('click', e => editCount(e.target)));
+  }
+
+  function renderDeltas() {
+    if (!state.snapshot) { ['d-revenue', 'd-contact'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '--'; el.className = 'kpi-delta'; } }); return; }
+    const before = computeKPIs(state.snapshot.counts);
+    const now = computeKPIs(state.counts);
+    const dContact = document.getElementById('d-contact');
+    if (before.contact_rate != null && now.contact_rate != null) {
+      const diff = (now.contact_rate - before.contact_rate) * 100;
+      dContact.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' pp desde o disparo';
+      dContact.className = 'kpi-delta ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '');
+    }
+  }
+
+  function editCount(el) {
+    const id = el.dataset.id;
+    const cur = state.counts[id] || 0;
+    el.classList.add('editing');
+    el.contentEditable = 'true';
+    el.textContent = cur;
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const finish = () => {
+      const v = parseInt(el.textContent.replace(/\D/g, ''), 10) || 0;
+      state.counts[id] = v;
+      el.contentEditable = 'false';
+      el.classList.remove('editing');
+      save();
+      render();
+    };
+    el.addEventListener('blur', finish, { once: true });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  }
+
+  function toggleDrawer(name) {
+    ['config', 'disparo', 'data'].forEach(n => {
+      document.getElementById('drawer-' + n).classList.toggle('open', n === name && !document.getElementById('drawer-' + n).classList.contains('open'));
+    });
+    if (name === 'config') {
+      document.getElementById('cfg-ticket').value = state.config.ticket ?? '';
+      document.getElementById('cfg-margem').value = state.config.margem ?? '';
+      document.getElementById('cfg-cac').value = state.config.cac ?? '';
+      document.getElementById('cfg-revenue').value = state.config.revenue ?? '';
+    }
+  }
+
+  function saveConfig() {
+    state.config.ticket  = parseFloat(document.getElementById('cfg-ticket').value)  || null;
+    state.config.margem  = parseFloat(document.getElementById('cfg-margem').value)  || null;
+    state.config.cac     = parseFloat(document.getElementById('cfg-cac').value)     || null;
+    state.config.revenue = parseFloat(document.getElementById('cfg-revenue').value) || 0;
+    save();
+    render();
+    toggleDrawer('config');
+  }
+
+  function markSnapshot() {
+    state.snapshot = { ts: Date.now(), counts: { ...state.counts } };
+    save();
+    render();
+    toggleDrawer('disparo');
+  }
+
+  function clearSnapshot() {
+    state.snapshot = null;
+    save();
+    render();
+  }
+
+  function applyPaste() {
+    const txt = document.getElementById('pasteBox').value;
+    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    let count = 0;
+    for (const line of lines) {
+      const [k, v] = line.split(':').map(s => s.trim());
+      if (k && v != null && state.counts[k] !== undefined) {
+        state.counts[k] = parseInt(v.replace(/\D/g, ''), 10) || 0;
+        count++;
+      }
+    }
+    save();
+    render();
+    toggleDrawer('data');
+  }
+
+  function tickClock() {
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (state.snapshot) render();
+  }
+
+  render();
+  tickClock();
+  setInterval(tickClock, 60000);
+</script>
